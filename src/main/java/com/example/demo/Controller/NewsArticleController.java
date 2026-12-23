@@ -25,6 +25,9 @@ public class NewsArticleController {
         if (errors.hasErrors()){
             return ResponseEntity.status(400).body(errors.getFieldError().getDefaultMessage());
         }
+        if (newsArticle.isPublished()){
+            return ResponseEntity.status(400).body(new ApiResponse("News article 'is publish' status must be initially false."));
+        }
         if (newsArticleService.addNewsArticle(newsArticle)){
             return ResponseEntity.status(200).body(new ApiResponse("New news article has been added successfully."));
         }
@@ -35,6 +38,9 @@ public class NewsArticleController {
     public ResponseEntity<?> updateNewsArticle(@PathVariable String id, @RequestBody@Valid NewsArticle newsArticle, Errors errors){
         if (errors.hasErrors()){
             return ResponseEntity.status(400).body(errors.getFieldError().getDefaultMessage());
+        }
+        if (!id.matches("^1[0-9]*$")){
+            return ResponseEntity.status(400).body(new ApiResponse("The entered ID is invalid."));
         }
         if (!newsArticle.getID().equals(id)){
             return ResponseEntity.status(400).body(new ApiResponse("Mismatch found; the updated news article content contains a mismatched ID compared to the requested one."));
@@ -47,6 +53,9 @@ public class NewsArticleController {
 
     @DeleteMapping("/delete/{id}")
     public ResponseEntity<?> deleteNewsArticle(@PathVariable String id){
+        if (!id.matches("^1[0-9]*$")){
+            return ResponseEntity.status(400).body(new ApiResponse("The entered ID is invalid."));
+        }
         if (newsArticleService.deleteNewsArticle(id)){
             return ResponseEntity.status(200).body(new ApiResponse("News article content has been deleted successfully."));
         }
@@ -55,6 +64,9 @@ public class NewsArticleController {
 
     @PutMapping("/publish/{id}")
     public ResponseEntity<?> publishNewsArticle(@PathVariable String id){
+        if (!id.matches("^1[0-9]*$")){
+            return ResponseEntity.status(400).body(new ApiResponse("The entered ID is invalid."));
+        }
         if (newsArticleService.publishNewsArticle(id)){
             return ResponseEntity.status(200).body(new ApiResponse("News article has been published successfully."));
         }
@@ -71,11 +83,11 @@ public class NewsArticleController {
 
     @GetMapping("/get-by-category/{category}")
     public ResponseEntity<?> getNewsArticlesByCategory(@PathVariable String category){
-        if (!category.equals("^((?i)politics(?-i))|((?i)sports(?-i)|((?i)technology(?-i)))$")){
+        if (!category.matches("^((?i)politics(?-i))|((?i)sports(?-i)|((?i)technology(?-i)))$")){
             return ResponseEntity.status(400).body(new ApiResponse("There is no news article type that matches the requested type."));
         }
         if (newsArticleService.getNewsArticlesByCategory(category).isEmpty()){
-            return ResponseEntity.status(200).body(new ApiResponse("No news articles in the '"+category.toLowerCase()+"'category yet."));
+            return ResponseEntity.status(200).body(new ApiResponse("No news articles in the '"+category.toLowerCase()+"' category yet."));
         }
         return ResponseEntity.status(200).body(newsArticleService.getNewsArticlesByCategory(category));
     }
